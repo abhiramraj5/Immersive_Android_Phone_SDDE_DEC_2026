@@ -1,0 +1,23 @@
+name: Build PhoneMusicPlayer (x64)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build PhoneMusicPlayer.asi
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          & "$vs\MSBuild\Current\Bin\amd64\MSBuild.exe" PhoneMusicPlayer.sln -p:Configuration=Release -p:Platform=x64 -v:m -nologo
+      - name: Upload ASI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhoneMusicPlayer-x64
+          path: build/Release/PhoneMusicPlayer.asi

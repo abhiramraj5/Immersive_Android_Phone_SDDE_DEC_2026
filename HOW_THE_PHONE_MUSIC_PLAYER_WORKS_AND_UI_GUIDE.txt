@@ -1,0 +1,66 @@
+================================================================================
+Immersive Android Phone for SDDE with Built-In Music App — DEC-2026 (v1.6.2)
+HOW IT WORKS, NATIVE WEI PHONE OS, 080434 MUSIC PLAYER & VANILLA MISSION CAMERA
+================================================================================
+Original Concept & Vision : razzprime23
+Built, Engineered & Tuned : Google Antigravity
+
+IMPORTANT COPYRIGHT NOTE FOR ALL PLAYERS:
+  * Custom songs (.mp3, .flac, .m4a, .wav, .ogg) are NEVER included inside the mod!
+  * Users download their OWN personal music files from preferred sources and drop
+    them into ANY playlist subfolders under plugins\PhoneMusic\<PlaylistName>\.
+  * Pure lightweight DX11 vector UI + WASAPI audio (~0.1 ms GPU cost) — runs on
+    all laptop hardware tiers (720p–4K), zero shaders, and Steam Achievements safe!
+
+--------------------------------------------------------------------------------
+1. HOW THE NATIVE WEI PHONE OS UPDATE WORKS
+--------------------------------------------------------------------------------
+Rather than replacing Wei Shen's phone with a disconnected floating box, v1.6.2
+keeps Wei's real 2012 phone hardware, bezel, status clock/signal, hardware Home
+button, and Wallpaper Phone Mod textures intact, updating ONLY the inner LCD!
+
+  STEP 1 — Add Your Own Songs (Unlimited Tracks, Any Playlist Names!)
+    Create or drop songs into ANY subfolders under:
+      ...\SleepingDogsDefinitiveEdition\plugins\PhoneMusic\<YourPlaylist>\
+    Supported formats : .mp3, .flac, .m4a (AAC), .wav, .ogg (Vorbis)
+    Skipped safely    : .mp4 video containers, .opus, .mkv, .webm, helper .txt files
+
+  STEP 2 — Open Wei's Updated Phone (Up Arrow / D-Pad Up)
+    * 6 Clean Working Apps in 2x3 LCD Grid:
+        Music | Contacts | Messages | Reports | Camera | Settings
+        (Contacts, Messages & Police Reports never overlap the old menu list!)
+    * Settings App (Volume Fix & Custom Mobile Wallpapers):
+        - Volume now uses a smooth perceptual loudness curve with key-repeat
+          arrows, left/right row clicking, and quick [+]/[-] hotkeys on Phone!
+        - Drop .png/.jpg/.jpeg/.bmp images in plugins\PhoneMusic\Wallpapers\ and
+          switch live in Settings -> Wallpaper (zero game-file conflicts!):
+            * Recommended Portrait Ratio : 235:372 (~5:8 / 10:16, e.g. 720x1140)
+              or standard 9:16 phone wallpapers (e.g. 1080x1920 — auto center-cropped!)
+            * Standard 9:16 mobile wallpapers (1080x1920) fit cleanly via center-crop. Oversized 4K/8K
+              images auto-scale safely to <=1024px GPU textures.
+            * Keep "< Mod 182 >" selected to let Wei Shen's Wallpaper Phone
+              Mod 182 textures show cleanly! (Keep our 1.19 MB Ultimate ASI Loader
+              dinput8.dll instead of Mod 182's 6KB dinput8.dll so both load!)
+    * Minimalist Two-View Music Screen inside Wei's Portrait LCD:
+        View 1 — Now Playing: Header (<, Playlist, ♥) -> Gold Vinyl Album Card
+                 -> Title & Artist -> Golden Waveform Bar -> Capsule Dock
+        View 2 — Tracklist Sheet: Dimmed Mini-Header -> Toggleable / Find Search
+                 -> Clean Non-Clipping Song List -> Capsule Dock ([SHF |< ▶ >| ≡])
+        Bright gold focus rings always show your active button or song!
+    * Camera App (100% Untouched Default Camera in Missions!):
+        - During ANY Camera Mission or mission photo objective, Sleeping Dogs'
+          built-in First-Person Camera runs 100% unmodified.
+        - Outside missions in Free Roam, Sleeping Dogs has no built-in selfie
+          or 1st-person camera mode without risking combat/vehicle camera bugs,
+          so Camera opens a clean Photo Viewfinder: freely orbit around Wei with
+          Mouse, press Left Click / Space / Enter (no punching!) to snap full-res
+          clean PNGs directly into:
+            ...\SleepingDogsDefinitiveEdition\plugins\PhoneMusic\Photos\
+          and press Right Click / Esc / Backspace to return to Phone Home.
+
+  STEP 3 — Main Menu Mute, Top-Right HUD, [ESC] Pause & Mission Protection
+    * Top-Right Corner Now-Playing HUD keeps bottom-left minimap & game alerts clear.
+    * Main Menu / Title screen mutes custom music cleanly with transition debounce.
+    * Pressing [ESC] smoothly fades out custom audio with ZERO pause overlays.
+    * Entering ANY Mission or Minigame automatically yields to Game Audio.
+================================================================================

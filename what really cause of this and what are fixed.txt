@@ -1,0 +1,105 @@
+================================================================================
+SLEEPING DOGS: DEFINITIVE EDITION (SDDE) - WHAT REALLY CAUSES THE ISSUES & WHAT IS FIXED
+================================================================================
+Author: razzprime23
+Pack  : SDDE_mods (PhoneMusicPlayer.asi v1.6.2 + SDDriveRPG.asi Engineering Blueprint)
+
+--------------------------------------------------------------------------------
+PART 1: LOADER ARCHITECTURE & WHY STEAM ACHIEVEMENTS / GAME FILES STAY 100% SAFE
+--------------------------------------------------------------------------------
+1. Ultimate ASI Loader (dinput8.dll) + plugins\*.asi:
+   - Sleeping Dogs: Definitive Edition (sdhdship.exe, x64 DX11) imports DirectInput8
+     (dinput8.dll). Placing Ultimate ASI Loader's x64 dinput8.dll next to
+     sdhdship.exe loads plugins\PhoneMusicPlayer.asi cleanly in memory at startup.
+   - Note on Wei Shen's Wallpaper Phone Mod (Mod 182): Mod 182 ships a minimal
+     6 KB dinput8.dll stub that can fail to chain or load multi-plugin setups.
+     Keeping Ultimate ASI Loader's full x64 dinput8.dll runs BOTH FileRedirector.asi
+     (Mod 182 textures) AND PhoneMusicPlayer.asi cleanly together.
+
+2. Zero .exe, .big, .bix, or Savegame Modifications:
+   - Modifying sdhdship.exe directly breaks Steam file verification and causes
+     version-specific crashes across Steam / GOG / Proton builds.
+   - Modifying .big / .bix archives breaks portability and conflicts with texture
+     or radio packs.
+   - Instead, PhoneMusicPlayer.asi resolves engine targets dynamically at runtime
+     via Array-of-Bytes (AOB) pattern scanning + MSVC RTTI vtable discovery,
+     keeping Steam Achievements and Cloud Saves 100% intact.
+
+--------------------------------------------------------------------------------
+PART 2: WHAT REALLY INTERNALLY CAUSES VANILLA PHONE, AUDIO & CAMERA ISSUES
+--------------------------------------------------------------------------------
+1. Why Custom Music Cannot Just Use Car Radio (radio_car Wwise Bus):
+   - Sleeping Dogs routes vehicle radio through Wwise bus "radio_car", which the
+     game engine hard-attenuates to -96 dB the instant Wei Shen exits a vehicle.
+   - Fix: PhoneMusicPlayer.asi decodes audio (.mp3, .flac, .m4a, .wav, .ogg) on
+     a dedicated background worker thread (never stalling DX11 Present or game
+     physics) through a lock-free ring buffer directly to Windows WASAPI, while
+     routing pause/call/mission audio cleanly alongside Wwise events.
+
+2. Why Opening Wei's Phone Overlaps Text & Spins the Camera:
+   - Vanilla UIHK_PDAWidget renders a flat 4-item Scaleform text list
+     (_root.mc_smartphone.mc_rootMenu). Drawing external overlays blindly over
+     the whole screen covers Wei's 3D hand-held chassis, clock/battery strip, and
+     Mod 182 wallpapers—while raw mouse/keyboard inputs still leak to walking and
+     camera rotation.
+   - Fix: Keeping _root.mc_smartphone._visible = true while hiding ONLY
+     _root.mc_smartphone.mc_rootMenu._visible = false docks our frosted Dear ImGui
+     Android OS cleanly inside Wei's real portrait 2012 LCD aperture, while
+     RawInput / XInput hooks isolate phone arrow navigation cleanly from combat
+     and camera spin.
+
+3. Why Vanilla Free-Roam Blocks the Phone Camera & Why Mission Cameras Break:
+   - Disassembly of sdhdship.exe reveals three internal gates that block the
+     Camera outside mission objectives:
+       a) FlashShowMenu sets gCameraAvailable = 0 during normal Free Roam.
+       b) CanLaunchCameraFromRootMenu returns 0 outside camera-enabled states.
+       c) UIHKScreenCamera::Update pops the "Camera" screen immediately if
+          IsPhoneCameraHeld() returns 0.
+   - Additionally, ScreenCam_Shutter gates photo capture to mission targets.
+   - Fix: PhoneMusicPlayer.asi leaves all vanilla Camera functions 100%
+     unhooked/untouched so Camera missions run completely stock, while Free-Roam
+     Camera opens a clean HUD-free DX11 Photo Viewfinder with smooth mouse
+     orbit and PNG capture saved directly into plugins\PhoneMusic\Photos\.
+
+4. Why Main Menu / Loading / [ESC] Pause & Mission Audio Overlap Custom Music:
+   - Without checking UIScreenManager and ProgressionTracker::GetActiveGameSlice(),
+     custom music plays over the Main Menu title theme, [ESC] Pause menus, and
+     story mission/cop-case/race soundtracks.
+   - Fix: Polls UIScreenManager (Hud, MainMenu, Splash, LoadScreen, PauseMenu) and
+     ProgressionTracker::GetActiveGameSlice() + active minigame screens so custom
+     Phone Music automatically mutes on menus, smoothly fades out on [ESC] Pause,
+     and yields cleanly during missions/races/minigames.
+
+5. Why Vanilla Messages Overlapped & Reports Vanished:
+   - Native Scaleform SMS text overlaps root menu bounds when sub-screens stack,
+     and Police Reports are inaccessible cleanly from the 4-item phone stub.
+   - Fix: Restores native Police Reports access and cleanly isolates smartphone
+     sub-app focus states so Messages and Contacts render with zero text overlap.
+
+6. Why INI Files Corrupted on Partial Saves & Volume Felt Non-Linear:
+   - Win32 WritePrivateProfileStringW partial writes can duplicate INI sections.
+   - Linear volume steps (0..100%) sound overly loud at low sliders on WASAPI.
+   - Fix: Full atomic SaveConfig rewrite with strict snprintf bounds checking
+     (v1.6.2) and perceptual logarithmic volume scaling in 5% steps.
+
+--------------------------------------------------------------------------------
+PART 3: WHAT SDDE_mods ACTUALLY FIXES & INCLUDES
+--------------------------------------------------------------------------------
+1. Immersive Android Phone for SDDE (PhoneMusicPlayer.asi v1.6.2 - Ready to Publish):
+   - Portrait-only 2012 HK Phone OS inside Wei's native LCD (zero double bezels).
+   - 6 clean working apps: Music (Now Playing + Tracklist + / Search + Queue +
+     Like), Contacts, Messages, Reports, Free-Roam Camera Viewfinder, Settings.
+   - Supports unlimited folders/playlists and .mp3/.flac/.m4a/.wav/.ogg tracks
+     (no 100/255 song cap; safely skips fake renamed .mp4/.opus/.mkv files).
+   - Custom portrait wallpaper loader (.png/.jpg/.jpeg/.bmp, <= 1024px VRAM safe)
+     plus < Mod 182 > passthrough support.
+   - Top-Right Now-Playing Mini-HUD (keeps bottom-left minimap unobstructed).
+   - 1-click Install_Setup_Helper.bat and Uninstall_Revert_To_Vanilla.bat.
+
+2. Upcoming Mod Blueprint: On-Screen Speedometer & RPG Gas Station (SDDriveRPG.asi):
+   - See GAS_STATION_AND_SPEEDOMETER_MOD_BLUEPRINT.md for the verified sdhdship.exe
+     engine hooks (Havok hkpRigidBody LinearVelocity -> KM/H / MPH, Car/Bike/Boat
+     RTTI classification, TransformNodeComponent world coordinates, BaseCameraComponent
+     WorldToScreen 3D markers, GameStatTracker ModifyStatInt(0x3E) HK$ wallet
+     deduction, and ProgressionTracker mission fuel/cash freeze).
+================================================================================
